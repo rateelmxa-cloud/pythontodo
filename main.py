@@ -197,10 +197,14 @@ def on_clear_click(event):
 @when("click", "#app")
 def on_app_click(event):
     link = event.target.closest("[data-action]")
-    if link is None:                  # they clicked something that isn't a link
+    try:
+        action = link.getAttribute("data-action")
+    except AttributeError:
+        # They clicked something that isn't one of our links. The browser then
+        # hands back "null" (not Python's None), so we can't test `link is None`;
+        # asking it for an attribute and catching the error works for both.
         return
     event.preventDefault()            # stop the browser jumping to "#"
-    action = link.getAttribute("data-action")
 
     if action == "show-all":
         state["query"] = ""
