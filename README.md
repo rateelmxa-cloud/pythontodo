@@ -6,6 +6,7 @@ Two versions of the same app, both written in Python:
 |---------|-------|---------------|
 | **Website** | `index.html`, `style.css`, `main.py` | open https://rateelmxa-cloud.github.io/pythontodo/ (Python runs in your browser via [PyScript](https://pyscript.net)) |
 | **Terminal app** | `todo.py` | `python3 todo.py` |
+| **Kitten Run game** | `game.py` | at the bottom of the website: click it, press Space or tap to jump |
 
 A command-line to-do app styled like an early-2000s search homepage (white page,
 four-colour logo, search box, blue links, green URLs) with a digital LCD clock and
@@ -66,3 +67,12 @@ Typing anything that isn't a command searches your tasks, like a search engine.
   clicks with `@when`, changing the page with `innerHTML`, `escape()` for safe text,
   `async` / `await` for the ticking clock, and `localStorage` instead of a save file.
 - Tasks are saved in your own browser, so they are private to you and don't sync between devices.
+
+## Kitten Run (the game)
+
+An endless runner at the bottom of the website. `game.py` is written in Python and uses
+new ideas: **classes** (`class KittenRun`), pixel art stored as lists of text, a **game loop**
+(`requestAnimationFrame`), simple **physics** (gravity and speed), and rectangle **collision detection**.
+Everything that changes how the game feels is a constant at the top of the file (`GRAVITY`,
+`JUMP_SPEED`, `START_SPEED`, ...), so it's a good place to experiment.
+The high score is saved in your browser.

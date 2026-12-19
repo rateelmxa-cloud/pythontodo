@@ -123,3 +123,40 @@ footer {
   max-width: 620px;
   margin: 0 auto;
 }
+
+/* Kitten Run game */
+.game {
+  max-width: 620px;
+  margin: 8px auto 50px;
+  padding: 0 16px;
+  text-align: center;
+}
+.game h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  color: #2a56c6;
+  margin: 12px 0 4px;
+}
+.game-hint { color: #777; font-size: 13px; margin: 0 0 10px; }
+kbd {
+  font: 12px "Courier New", monospace;
+  background: #f4f4f4;
+  border: 1px solid #ccc;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+.game-scores { margin-bottom: 8px; font-size: 12px; color: #555; letter-spacing: 1px; }
+#game-canvas {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  background: #fff;
+  border: 1px solid #ccc;
+  image-rendering: pixelated;
+  touch-action: none;
+  outline: none;
+  cursor: pointer;
+}
+#game-canvas:focus { border-color: #4d90fe; box-shadow: 0 0 0 1px #4d90fe; }

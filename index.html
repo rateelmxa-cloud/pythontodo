@@ -6,7 +6,7 @@
   <title>Pytodo</title>
   <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.1/core.css">
   <script type="module" src="https://pyscript.net/releases/2026.7.1/core.js"></script>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div class="topbar">
@@ -49,6 +49,18 @@
     <a href="https://github.com/rateelmxa-cloud/pythontodo">view the Python source</a>
   </footer>
 
+  <section class="game" id="game">
+    <h2>Kitten Run</h2>
+    <p class="game-hint">Click the game, then press <kbd>Space</kbd> or <kbd>&uarr;</kbd> to jump. On a phone, just tap.</p>
+    <div class="game-scores">
+      HI <span class="lcd" id="hi-score">00000</span>
+      &nbsp; SCORE <span class="lcd" id="score">00000</span>
+    </div>
+    <canvas id="game-canvas" width="600" height="200" tabindex="0"
+            aria-label="Kitten Run game: press space or tap to make the kitten jump"></canvas>
+  </section>
+
   <script type="py" src="./main.py?v=2"></script>
+  <script type="py" src="./game.py?v=1"></script>
 </body>
 </html>
