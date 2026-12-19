@@ -1,12 +1,19 @@
 # Pytodo - a retro search-page to-do list in plain Python
 
+Two versions of the same app, both written in Python:
+
+| Version | Files | How to use it |
+|---------|-------|---------------|
+| **Website** | `index.html`, `style.css`, `main.py` | open https://rateelmxa-cloud.github.io/pythontodo/ (Python runs in your browser via [PyScript](https://pyscript.net)) |
+| **Terminal app** | `todo.py` | `python3 todo.py` |
+
 A command-line to-do app styled like an early-2000s search homepage (white page,
 four-colour logo, search box, blue links, green URLs) with a digital LCD clock and
 counter. No installs and no libraries: just Python.
 
 ![preview](preview.png)
 
-## Run it
+## Run the terminal version
 
 ```bash
 python3 todo.py
@@ -50,3 +57,12 @@ Typing anything that isn't a command searches your tasks, like a search engine.
 - Add a "priority" field and show high-priority tasks in red.
 - Add a `theme` command that switches between a light and a dark page.
 - Split the code into two files (display and logic) and `import` one from the other.
+
+## How the website version works
+
+- `index.html` is the page structure and loads PyScript, which runs Python in the browser.
+- `style.css` is the look (old search-page style plus a green digital LCD).
+- `main.py` is the program. It is the same ideas as `todo.py`, with these new ones: reacting to
+  clicks with `@when`, changing the page with `innerHTML`, `escape()` for safe text,
+  `async` / `await` for the ticking clock, and `localStorage` instead of a save file.
+- Tasks are saved in your own browser, so they are private to you and don't sync between devices.

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pytodo</title>
+  <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.1/core.css">
+  <script type="module" src="https://pyscript.net/releases/2026.7.1/core.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <span id="date"></span>
+    <span class="lcd" id="clock">--:--:--</span>
+  </div>
+
+  <main id="app">
+    <h1 class="logo" aria-label="Pytodo">
+      <span class="b">P</span><span class="r">y</span><span class="y">t</span><span class="b">o</span><span class="g">d</span><span class="r">o</span>
+    </h1>
+    <p class="tagline">Search your tasks. Add new ones. Get things done.</p>
+
+    <div class="searchbox">
+      <input id="box" type="text" autocomplete="off" autofocus aria-label="Task or search words">
+    </div>
+    <div class="buttons">
+      <button id="add-btn" type="button">Add Task</button>
+      <button id="find-btn" type="button">Task Search</button>
+      <button id="lucky-btn" type="button">I'm Feeling Lucky</button>
+    </div>
+
+    <p id="loading" class="loading">Loading Python&hellip; (first visit takes a few seconds)</p>
+    <p id="message" class="ok"></p>
+
+    <hr class="bar">
+    <p id="stats" class="stats"></p>
+    <div id="results"></div>
+
+    <div class="progress">
+      <div class="track"><div id="fill"></div></div>
+      <span class="lcd" id="counter">00/00</span>
+      <span id="percent" class="percent"></span>
+      <button id="clear-btn" type="button" class="small">Clear finished</button>
+    </div>
+  </main>
+
+  <footer>
+    &copy; <span id="year"></span> Pytodo &middot; saved in this browser &middot;
+    <a href="https://github.com/rateelmxa-cloud/pythontodo">view the Python source</a>
+  </footer>
+
+  <script type="py" src="./main.py"></script>
+</body>
+</html>
