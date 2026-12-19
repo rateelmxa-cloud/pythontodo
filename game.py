@@ -148,27 +148,10 @@ def make_sprite(rows, colours):
 
 # ---------------------------------------------------------------------------
 # SOUND. No sound files at all: we MAKE the noises with maths.
-#
-# A cute meow is a little "mew!": HIGH, short and soft. We build one like this:
-#   1. a soft wave (a "triangle") is the kitten's voice, and its PITCH swoops up then down
-#   2. two filters ("formants") shape it like a tiny mouth, sliding as it opens and closes
-#   3. a little wobble (vibrato) makes it sound alive
-# Each voice is a recipe of (time, value) keyframes: "at 45% of the way through,
-# the pitch should be 1500". Try changing the numbers and listening!
+# An "oscillator" is a wobbling signal; its pitch (frequency) is how fast it
+# wobbles. A meow is a buzzy wave whose pitch glides up then down while a
+# filter sweeps (that sweep is the "ee-OW" vowel change).
 # ---------------------------------------------------------------------------
-MEOW = {"wave": "triangle", "length": 0.38, "volume": 0.15, "vib_hz": 7, "vib_depth": 12, "direct": 0.35,
-        "pitch": [(0, 900), (0.18, 1250), (0.45, 1500), (0.75, 1250), (1, 950)],
-        "f1": [(0, 450), (0.3, 700), (0.7, 800), (1, 500)],
-        "f2": [(0, 2800), (0.35, 2400), (0.7, 1900), (1, 1500)],
-        "loud": [(0, 0), (0.08, 0.8), (0.3, 1), (0.75, 0.7), (1, 0)]}
-SAD_MEW = {"wave": "triangle", "length": 0.8, "volume": 0.15, "vib_hz": 6, "vib_depth": 14, "direct": 0.35,
-           "pitch": [(0, 1300), (0.25, 1500), (0.7, 950), (1, 600)],
-           "f1": [(0, 550), (0.3, 750), (0.7, 600), (1, 420)],
-           "f2": [(0, 2600), (0.4, 2100), (1, 1400)],
-           "loud": [(0, 0), (0.1, 1), (0.6, 0.85), (1, 0)]}
-MAKEUP = 4.0        # filters remove a lot of energy, so we turn the volume back up
-
-
 class Sound:
     def __init__(self):
         self.ctx = None                 # the browser's audio engine (made on first click)
@@ -200,106 +183,59 @@ class Sound:
         except Exception:
             pass
 
-    @staticmethod
-    def automate(param, keyframes, start, length, scale=1.0):
-        """Make a setting (pitch, volume...) follow keyframes over time.
-        keyframes: [(0, 900), (0.5, 1500), (1, 950)] = value at 0%, 50% and 100% of the sound."""
-        first_time, first_value = keyframes[0]
-        param.setValueAtTime(first_value * scale, start + first_time * length)
-        for when_, value in keyframes[1:]:
-            param.linearRampToValueAtTime(value * scale, start + when_ * length)
-
-    def jump_sound(self):
-        """A bouncy little 'boing'."""
+    def voice(self, wave, pitches, length, volume, delay=0.0, vowel=None):
+        """Play one sound.
+        wave   - the sound's character: "triangle" is soft, "sawtooth" is buzzy
+        pitches- a list of pitches (Hz) it glides through, e.g. [600, 900, 700]
+        length - how many seconds it lasts
+        vowel  - optional list of filter frequencies to sweep through (makes it meow-y)"""
         if not self.ctx or self.muted:
             return
-        try:
-            ctx = self.ctx
-            start = ctx.currentTime
-            osc = ctx.createOscillator()
-            osc.type = "triangle"
-            self.automate(osc.frequency, [(0, 420), (0.5, 1000), (1, 760)], start, 0.12)
-            loudness = ctx.createGain()
-            self.automate(loudness.gain, [(0, 0), (0.2, 0.18), (1, 0)], start, 0.12)
-            osc.connect(loudness)
-            loudness.connect(ctx.destination)       # destination = the speakers
-            osc.start(start)
-            osc.stop(start + 0.16)
-        except Exception:
-            pass                                    # a sound glitch must never break the game
-
-    def sing(self, recipe, pitch_scale=1.0, volume_scale=1.0):
-        """Play one meow from a recipe. pitch_scale makes it higher (>1) or lower
-        (<1) so no two meows are exactly alike. Recipes with "repeat" play more than once."""
-        if not self.ctx or self.muted:
-            return
-        for i in range(recipe.get("repeat", 1)):
-            gap = recipe.get("gap", 0.0)
-            self.sing_once(recipe, pitch_scale, volume_scale, i * (recipe["length"] + gap))
-
-    def sing_once(self, recipe, pitch_scale, volume_scale, delay):
         try:
             ctx = self.ctx
             start = ctx.currentTime + delay
-            length = recipe["length"]
+            osc = ctx.createOscillator()
+            osc.type = wave
+            osc.frequency.setValueAtTime(pitches[0], start)
+            step = length / (len(pitches) - 1)
+            for i, pitch in enumerate(pitches[1:], start=1):
+                osc.frequency.linearRampToValueAtTime(pitch, start + step * i)
 
-            voice_box = ctx.createOscillator()              # step 1: the voice
-            voice_box.type = recipe["wave"]
-            self.automate(voice_box.frequency, recipe["pitch"], start, length, pitch_scale)
+            loudness = ctx.createGain()                    # the volume knob
+            loudness.gain.setValueAtTime(0.0001, start)    # fade in quickly...
+            loudness.gain.linearRampToValueAtTime(volume, start + min(0.03, length * 0.2))
+            loudness.gain.linearRampToValueAtTime(0.0001, start + length)   # ...and fade out
 
-            wobble = ctx.createOscillator()                 # a wobble = vibrato
-            wobble.frequency.value = recipe["vib_hz"]
-            wobble_size = ctx.createGain()
-            wobble_size.gain.value = recipe["vib_depth"]
-            wobble.connect(wobble_size)
-            wobble_size.connect(voice_box.frequency)        # the wobble gets ADDED to the pitch
-
-            mix = ctx.createGain()
-            for name, sharpness, share in (("f1", 4, 1.0), ("f2", 6, 0.7)):   # step 2: tiny mouth
-                mouth = ctx.createBiquadFilter()
-                mouth.type = "bandpass"                     # lets one band of pitches through
-                mouth.Q.value = sharpness
-                self.automate(mouth.frequency, recipe[name], start, length)
-                amount = ctx.createGain()
-                amount.gain.value = share
-                voice_box.connect(mouth)
-                mouth.connect(amount)
-                amount.connect(mix)
-
-            clear = ctx.createBiquadFilter()                # keep some of the pure, clear tone
-            clear.type = "lowpass"
-            clear.frequency.value = 4000
-            clear_amount = ctx.createGain()
-            clear_amount.gain.value = recipe["direct"]
-            voice_box.connect(clear)
-            clear.connect(clear_amount)
-            clear_amount.connect(mix)
-
-            loudness = ctx.createGain()                     # fade in and out
-            volume = recipe["volume"] * MAKEUP * volume_scale
-            self.automate(loudness.gain, [(t, v * volume) for t, v in recipe["loud"]], start, length)
-            mix.connect(loudness)
-            loudness.connect(ctx.destination)
-
-            voice_box.start(start)
-            wobble.start(start)
-            voice_box.stop(start + length + 0.05)
-            wobble.stop(start + length + 0.05)
+            if vowel:
+                shape = ctx.createBiquadFilter()
+                shape.type = "bandpass"
+                shape.Q.value = 3
+                shape.frequency.setValueAtTime(vowel[0], start)
+                vstep = length / (len(vowel) - 1)
+                for i, freq in enumerate(vowel[1:], start=1):
+                    shape.frequency.linearRampToValueAtTime(freq, start + vstep * i)
+                osc.connect(shape)
+                shape.connect(loudness)
+            else:
+                osc.connect(loudness)
+            loudness.connect(ctx.destination)               # destination = the speakers
+            osc.start(start)
+            osc.stop(start + length + 0.05)
         except Exception:
-            pass
+            pass                                            # a sound glitch must never break the game
 
-    # The sounds the game uses:
+    # The actual sounds, each one just a recipe of numbers:
     def jump(self):
-        self.jump_sound()
+        self.voice("triangle", [260, 720, 540], 0.16, 0.20)
 
-    def mew(self):          # tiny, quiet mew when you dodge something
-        self.sing(MEOW, random.uniform(0.92, 1.15), 0.6)
+    def mew(self):          # tiny meow, when you dodge something
+        self.voice("sawtooth", [900, 1200, 1000], 0.18, 0.45, vowel=[1500, 2500, 1700])
 
-    def meow(self):         # at the start and every 100 points
-        self.sing(MEOW, random.uniform(0.95, 1.1))
+    def meow(self):         # happy meow, at the start and every 100 points
+        self.voice("sawtooth", [620, 1000, 760], 0.42, 0.55, vowel=[900, 2300, 1200])
 
     def sad_meow(self):     # game over
-        self.sing(SAD_MEW)
+        self.voice("sawtooth", [700, 840, 480, 280], 0.85, 0.55, vowel=[1500, 1800, 1000, 650])
 
 
 # ---------------------------------------------------------------------------
