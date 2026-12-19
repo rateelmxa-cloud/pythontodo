@@ -76,13 +76,14 @@ An endless runner at the bottom of the website, written in Python (`game.py`).
 |---------|--------------|
 | `Space` or `Up` (tap the top half on a phone) | jump over yarn balls and boxes |
 | `Down` (hold the bottom half on a phone) | duck under flying birds; in the air it makes you fall faster |
-| `Sound` button | mute / unmute the meows |
+| `Sound` button | mute / unmute everything |
+| `Meow!` button | play a meow any time |
 
 It speeds up the longer you survive, the kitten meows every 100 points and when it
 dodges things, and your high score is saved in your browser.
 
 New Python ideas in `game.py`: **classes** (`class KittenRun`, `class Sound`), pixel art stored as
 lists of text, a **game loop** (`requestAnimationFrame`), simple **physics** (gravity and speed),
-rectangle **collision detection**, and **sound made from maths** (WebAudio, no sound files).
+rectangle **collision detection**, and **sound made from maths** (WebAudio, no sound files: a meow is a buzzy wave whose pitch arcs up and down, with two filters sliding from an "ee" vowel to an "ow").
 Everything that changes how the game feels is a constant at the top of the file
 (`GRAVITY`, `JUMP_SPEED`, `START_SPEED`, `MAX_SPEED`, ...), so it's a good place to experiment.
