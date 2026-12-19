@@ -149,31 +149,43 @@ def make_sprite(rows, colours):
 # ---------------------------------------------------------------------------
 # SOUND. No sound files at all: we MAKE the noises with maths.
 #
-# A real meow is a VOWEL that glides as the cat's mouth opens and closes:
-#   "mmm-EEE - AAA - OOW"
-# We copy that in three steps:
-#   1. a buzzy wave (a "sawtooth") is the cat's voice box, and its PITCH rises then falls
-#   2. two filters ("formants") only let certain pitches through, like a mouth shape
-#   3. we slide those filters over time, so the vowel changes from "ee" to "ow"
-# Each recipe below is a set of (time, value) keyframes: "at 35% of the way
-# through, the pitch should be 900".
+# A cute meow is a little "mew!": HIGH, short and soft. We build one like this:
+#   1. a soft wave (a "triangle") is the kitten's voice, and its PITCH swoops up then down
+#   2. two filters ("formants") shape it like a tiny mouth, sliding as it opens and closes
+#   3. a little wobble (vibrato) makes it sound alive
+# Each voice is a recipe of (time, value) keyframes: "at 45% of the way through,
+# the pitch should be 1500". Try changing the numbers and listening!
 # ---------------------------------------------------------------------------
-HAPPY_MEOW = {"length": 0.55, "volume": 0.14,
-              "pitch": [(0, 430), (0.12, 600), (0.35, 900), (0.7, 770), (1, 520)],
-              "f1":    [(0, 330), (0.15, 420), (0.45, 850), (0.75, 680), (1, 420)],
-              "f2":    [(0, 2300), (0.2, 2500), (0.5, 1750), (0.8, 1150), (1, 900)],
-              "loud":  [(0, 0), (0.06, 0.35), (0.2, 1), (0.7, 0.85), (1, 0)]}
-SAD_MEOW = {"length": 1.0, "volume": 0.15,
-            "pitch": [(0, 720), (0.25, 830), (0.6, 520), (1, 300)],
-            "f1":    [(0, 480), (0.3, 820), (0.7, 620), (1, 380)],
-            "f2":    [(0, 2100), (0.3, 1700), (0.7, 1100), (1, 800)],
-            "loud":  [(0, 0), (0.08, 1), (0.6, 0.9), (1, 0)]}
-TINY_MEW = {"length": 0.24, "volume": 0.43,
-            "pitch": [(0, 820), (0.4, 1150), (1, 860)],
-            "f1":    [(0, 420), (0.5, 620), (1, 450)],
-            "f2":    [(0, 2700), (0.6, 2300), (1, 1800)],
-            "loud":  [(0, 0), (0.12, 1), (1, 0)]}
+VOICES = [
+    ("Kitten mew", {"wave": "triangle", "length": 0.38, "volume": 0.15, "vib_hz": 7, "vib_depth": 12, "direct": 0.35,
+                    "pitch": [(0, 900), (0.18, 1250), (0.45, 1500), (0.75, 1250), (1, 950)],
+                    "f1": [(0, 450), (0.3, 700), (0.7, 800), (1, 500)],
+                    "f2": [(0, 2800), (0.35, 2400), (0.7, 1900), (1, 1500)],
+                    "loud": [(0, 0), (0.08, 0.8), (0.3, 1), (0.75, 0.7), (1, 0)]}),
+    ("Squeaky baby", {"wave": "sine", "length": 0.22, "volume": 0.14, "vib_hz": 9, "vib_depth": 10, "direct": 0.4,
+                      "pitch": [(0, 1100), (0.3, 1900), (1, 1500)],
+                      "f1": [(0, 500), (1, 650)],
+                      "f2": [(0, 3200), (1, 2600)],
+                      "loud": [(0, 0), (0.1, 1), (0.6, 0.8), (1, 0)]}),
+    ("Trill mrrp", {"wave": "triangle", "length": 0.30, "volume": 0.12, "vib_hz": 26, "vib_depth": 70, "direct": 0.35,
+                    "pitch": [(0, 650), (0.5, 1000), (1, 1350)],
+                    "f1": [(0, 400), (1, 750)],
+                    "f2": [(0, 2300), (1, 2000)],
+                    "loud": [(0, 0), (0.1, 1), (0.8, 0.9), (1, 0)]}),
+    ("Mew-mew", {"wave": "triangle", "length": 0.20, "repeat": 2, "gap": 0.08, "volume": 0.17,
+                 "vib_hz": 8, "vib_depth": 10, "direct": 0.35,
+                 "pitch": [(0, 1000), (0.4, 1450), (1, 1100)],
+                 "f1": [(0, 450), (0.5, 720), (1, 520)],
+                 "f2": [(0, 2700), (1, 2100)],
+                 "loud": [(0, 0), (0.12, 1), (1, 0)]}),
+]
+SAD_MEW = {"wave": "triangle", "length": 0.8, "volume": 0.15, "vib_hz": 6, "vib_depth": 14, "direct": 0.35,
+           "pitch": [(0, 1300), (0.25, 1500), (0.7, 950), (1, 600)],
+           "f1": [(0, 550), (0.3, 750), (0.7, 600), (1, 420)],
+           "f2": [(0, 2600), (0.4, 2100), (1, 1400)],
+           "loud": [(0, 0), (0.1, 1), (0.6, 0.85), (1, 0)]}
 MAKEUP = 4.0        # filters remove a lot of energy, so we turn the volume back up
+VOICE_KEY = "pytodo_kitten_voice"
 
 
 class Sound:
@@ -183,6 +195,10 @@ class Sound:
             self.muted = window.localStorage.getItem(MUTE_KEY) == "1"
         except Exception:
             self.muted = False
+        try:
+            self.voice = int(window.localStorage.getItem(VOICE_KEY) or 0) % len(VOICES)
+        except Exception:
+            self.voice = 0              # which of the VOICES the kitten uses
 
     def unlock(self):
         """Browsers only allow sound after the player has clicked or pressed a key,
@@ -207,17 +223,29 @@ class Sound:
         except Exception:
             pass
 
+    def next_voice(self):
+        """Switch to the next voice (wrapping around to the first) and remember it."""
+        self.voice = (self.voice + 1) % len(VOICES)     # % wraps 4 back round to 0
+        try:
+            window.localStorage.setItem(VOICE_KEY, str(self.voice))
+        except Exception:
+            pass
+
+    @property
+    def voice_name(self):
+        return VOICES[self.voice][0]
+
     @staticmethod
     def automate(param, keyframes, start, length, scale=1.0):
         """Make a setting (pitch, volume...) follow keyframes over time.
-        keyframes: [(0, 430), (0.5, 900), (1, 520)] = value at 0%, 50% and 100% of the sound."""
+        keyframes: [(0, 900), (0.5, 1500), (1, 950)] = value at 0%, 50% and 100% of the sound."""
         first_time, first_value = keyframes[0]
         param.setValueAtTime(first_value * scale, start + first_time * length)
         for when_, value in keyframes[1:]:
             param.linearRampToValueAtTime(value * scale, start + when_ * length)
 
     def jump_sound(self):
-        """A bouncy 'boing': a soft triangle wave sliding up then down."""
+        """A bouncy little 'boing'."""
         if not self.ctx or self.muted:
             return
         try:
@@ -225,40 +253,44 @@ class Sound:
             start = ctx.currentTime
             osc = ctx.createOscillator()
             osc.type = "triangle"
-            self.automate(osc.frequency, [(0, 260), (0.5, 720), (1, 540)], start, 0.16)
+            self.automate(osc.frequency, [(0, 420), (0.5, 1000), (1, 760)], start, 0.12)
             loudness = ctx.createGain()
-            self.automate(loudness.gain, [(0, 0), (0.2, 0.2), (1, 0)], start, 0.16)
+            self.automate(loudness.gain, [(0, 0), (0.2, 0.18), (1, 0)], start, 0.12)
             osc.connect(loudness)
             loudness.connect(ctx.destination)       # destination = the speakers
             osc.start(start)
-            osc.stop(start + 0.2)
+            osc.stop(start + 0.16)
         except Exception:
             pass                                    # a sound glitch must never break the game
 
-    def sing(self, recipe, pitch_scale=1.0):
-        """Play a meow from one of the recipes above. pitch_scale makes it
-        higher (>1) or lower (<1) so no two meows are quite the same."""
+    def sing(self, recipe, pitch_scale=1.0, volume_scale=1.0):
+        """Play one meow from a recipe. pitch_scale makes it higher (>1) or lower
+        (<1) so no two meows are exactly alike. Recipes with "repeat" play more than once."""
         if not self.ctx or self.muted:
             return
+        for i in range(recipe.get("repeat", 1)):
+            gap = recipe.get("gap", 0.0)
+            self.sing_once(recipe, pitch_scale, volume_scale, i * (recipe["length"] + gap))
+
+    def sing_once(self, recipe, pitch_scale, volume_scale, delay):
         try:
             ctx = self.ctx
-            start = ctx.currentTime
+            start = ctx.currentTime + delay
             length = recipe["length"]
 
-            voice_box = ctx.createOscillator()              # step 1: the buzzy voice
-            voice_box.type = "sawtooth"
+            voice_box = ctx.createOscillator()              # step 1: the voice
+            voice_box.type = recipe["wave"]
             self.automate(voice_box.frequency, recipe["pitch"], start, length, pitch_scale)
 
-            wobble = ctx.createOscillator()                 # a slow wobble = vibrato
-            wobble.frequency.value = 6
+            wobble = ctx.createOscillator()                 # a wobble = vibrato
+            wobble.frequency.value = recipe["vib_hz"]
             wobble_size = ctx.createGain()
-            wobble_size.gain.value = 10
+            wobble_size.gain.value = recipe["vib_depth"]
             wobble.connect(wobble_size)
-            wobble_size.connect(voice_box.frequency)        # wobble gets ADDED to the pitch
+            wobble_size.connect(voice_box.frequency)        # the wobble gets ADDED to the pitch
 
             mix = ctx.createGain()
-            # step 2 + 3: two "mouth" filters, both sliding over time
-            for name, sharpness, share in (("f1", 6, 1.0), ("f2", 10, 0.7)):
+            for name, sharpness, share in (("f1", 4, 1.0), ("f2", 6, 0.7)):   # step 2: tiny mouth
                 mouth = ctx.createBiquadFilter()
                 mouth.type = "bandpass"                     # lets one band of pitches through
                 mouth.Q.value = sharpness
@@ -269,19 +301,18 @@ class Sound:
                 mouth.connect(amount)
                 amount.connect(mix)
 
-            chest = ctx.createBiquadFilter()                # a touch of low "body"
-            chest.type = "bandpass"
-            chest.frequency.value = 500
-            chest.Q.value = 0.5
-            chest_amount = ctx.createGain()
-            chest_amount.gain.value = 0.12
-            voice_box.connect(chest)
-            chest.connect(chest_amount)
-            chest_amount.connect(mix)
+            clear = ctx.createBiquadFilter()                # keep some of the pure, clear tone
+            clear.type = "lowpass"
+            clear.frequency.value = 4000
+            clear_amount = ctx.createGain()
+            clear_amount.gain.value = recipe["direct"]
+            voice_box.connect(clear)
+            clear.connect(clear_amount)
+            clear_amount.connect(mix)
 
             loudness = ctx.createGain()                     # fade in and out
-            keyframes = [(t, v * recipe["volume"] * MAKEUP) for t, v in recipe["loud"]]
-            self.automate(loudness.gain, keyframes, start, length)
+            volume = recipe["volume"] * MAKEUP * volume_scale
+            self.automate(loudness.gain, [(t, v * volume) for t, v in recipe["loud"]], start, length)
             mix.connect(loudness)
             loudness.connect(ctx.destination)
 
@@ -296,14 +327,14 @@ class Sound:
     def jump(self):
         self.jump_sound()
 
-    def mew(self):          # tiny meow, when you dodge something
-        self.sing(TINY_MEW, random.uniform(0.9, 1.15))
+    def mew(self):          # tiny, quiet mew when you dodge something
+        self.sing(VOICES[self.voice][1], random.uniform(0.92, 1.15), 0.6)
 
-    def meow(self):         # happy meow, at the start and every 100 points
-        self.sing(HAPPY_MEOW, random.uniform(0.9, 1.12))
+    def meow(self):         # at the start and every 100 points
+        self.sing(VOICES[self.voice][1], random.uniform(0.95, 1.1))
 
     def sad_meow(self):     # game over
-        self.sing(SAD_MEOW)
+        self.sing(SAD_MEW)
 
 
 # ---------------------------------------------------------------------------
@@ -648,7 +679,15 @@ def game_on_mute(event):
 @when("click", "#meow-btn")
 def game_on_meow(event):
     sound.unlock()
+    sound.next_voice()                      # each press = the next voice
+    show_voice_label()
     sound.meow()
+
+
+def show_voice_label():
+    number = f"{sound.voice + 1}/{len(VOICES)}"
+    document.querySelector("#meow-btn").textContent = f"Meow! {number}"
+    document.querySelector("#voice-name").textContent = f"voice {number}: {sound.voice_name}"
 
 
 def show_sound_label():
@@ -663,4 +702,5 @@ def game_frame(timestamp):
 # The browser can't call a plain Python function directly; create_proxy wraps it.
 game_frame_proxy = create_proxy(game_frame)
 show_sound_label()
+show_voice_label()
 window.requestAnimationFrame(game_frame_proxy)
