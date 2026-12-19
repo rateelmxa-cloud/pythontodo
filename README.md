@@ -70,9 +70,19 @@ Typing anything that isn't a command searches your tasks, like a search engine.
 
 ## Kitten Run (the game)
 
-An endless runner at the bottom of the website. `game.py` is written in Python and uses
-new ideas: **classes** (`class KittenRun`), pixel art stored as lists of text, a **game loop**
-(`requestAnimationFrame`), simple **physics** (gravity and speed), and rectangle **collision detection**.
-Everything that changes how the game feels is a constant at the top of the file (`GRAVITY`,
-`JUMP_SPEED`, `START_SPEED`, ...), so it's a good place to experiment.
-The high score is saved in your browser.
+An endless runner at the bottom of the website, written in Python (`game.py`).
+
+| Control | What it does |
+|---------|--------------|
+| `Space` or `Up` (tap the top half on a phone) | jump over yarn balls and boxes |
+| `Down` (hold the bottom half on a phone) | duck under flying birds; in the air it makes you fall faster |
+| `Sound` button | mute / unmute the meows |
+
+It speeds up the longer you survive, the kitten meows every 100 points and when it
+dodges things, and your high score is saved in your browser.
+
+New Python ideas in `game.py`: **classes** (`class KittenRun`, `class Sound`), pixel art stored as
+lists of text, a **game loop** (`requestAnimationFrame`), simple **physics** (gravity and speed),
+rectangle **collision detection**, and **sound made from maths** (WebAudio, no sound files).
+Everything that changes how the game feels is a constant at the top of the file
+(`GRAVITY`, `JUMP_SPEED`, `START_SPEED`, `MAX_SPEED`, ...), so it's a good place to experiment.
