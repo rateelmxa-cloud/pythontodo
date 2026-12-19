@@ -156,36 +156,17 @@ def make_sprite(rows, colours):
 # Each voice is a recipe of (time, value) keyframes: "at 45% of the way through,
 # the pitch should be 1500". Try changing the numbers and listening!
 # ---------------------------------------------------------------------------
-VOICES = [
-    ("Kitten mew", {"wave": "triangle", "length": 0.38, "volume": 0.15, "vib_hz": 7, "vib_depth": 12, "direct": 0.35,
-                    "pitch": [(0, 900), (0.18, 1250), (0.45, 1500), (0.75, 1250), (1, 950)],
-                    "f1": [(0, 450), (0.3, 700), (0.7, 800), (1, 500)],
-                    "f2": [(0, 2800), (0.35, 2400), (0.7, 1900), (1, 1500)],
-                    "loud": [(0, 0), (0.08, 0.8), (0.3, 1), (0.75, 0.7), (1, 0)]}),
-    ("Squeaky baby", {"wave": "sine", "length": 0.22, "volume": 0.14, "vib_hz": 9, "vib_depth": 10, "direct": 0.4,
-                      "pitch": [(0, 1100), (0.3, 1900), (1, 1500)],
-                      "f1": [(0, 500), (1, 650)],
-                      "f2": [(0, 3200), (1, 2600)],
-                      "loud": [(0, 0), (0.1, 1), (0.6, 0.8), (1, 0)]}),
-    ("Trill mrrp", {"wave": "triangle", "length": 0.30, "volume": 0.12, "vib_hz": 26, "vib_depth": 70, "direct": 0.35,
-                    "pitch": [(0, 650), (0.5, 1000), (1, 1350)],
-                    "f1": [(0, 400), (1, 750)],
-                    "f2": [(0, 2300), (1, 2000)],
-                    "loud": [(0, 0), (0.1, 1), (0.8, 0.9), (1, 0)]}),
-    ("Mew-mew", {"wave": "triangle", "length": 0.20, "repeat": 2, "gap": 0.08, "volume": 0.17,
-                 "vib_hz": 8, "vib_depth": 10, "direct": 0.35,
-                 "pitch": [(0, 1000), (0.4, 1450), (1, 1100)],
-                 "f1": [(0, 450), (0.5, 720), (1, 520)],
-                 "f2": [(0, 2700), (1, 2100)],
-                 "loud": [(0, 0), (0.12, 1), (1, 0)]}),
-]
+MEOW = {"wave": "triangle", "length": 0.38, "volume": 0.15, "vib_hz": 7, "vib_depth": 12, "direct": 0.35,
+        "pitch": [(0, 900), (0.18, 1250), (0.45, 1500), (0.75, 1250), (1, 950)],
+        "f1": [(0, 450), (0.3, 700), (0.7, 800), (1, 500)],
+        "f2": [(0, 2800), (0.35, 2400), (0.7, 1900), (1, 1500)],
+        "loud": [(0, 0), (0.08, 0.8), (0.3, 1), (0.75, 0.7), (1, 0)]}
 SAD_MEW = {"wave": "triangle", "length": 0.8, "volume": 0.15, "vib_hz": 6, "vib_depth": 14, "direct": 0.35,
            "pitch": [(0, 1300), (0.25, 1500), (0.7, 950), (1, 600)],
            "f1": [(0, 550), (0.3, 750), (0.7, 600), (1, 420)],
            "f2": [(0, 2600), (0.4, 2100), (1, 1400)],
            "loud": [(0, 0), (0.1, 1), (0.6, 0.85), (1, 0)]}
 MAKEUP = 4.0        # filters remove a lot of energy, so we turn the volume back up
-VOICE_KEY = "pytodo_kitten_voice"
 
 
 class Sound:
@@ -195,10 +176,6 @@ class Sound:
             self.muted = window.localStorage.getItem(MUTE_KEY) == "1"
         except Exception:
             self.muted = False
-        try:
-            self.voice = int(window.localStorage.getItem(VOICE_KEY) or 0) % len(VOICES)
-        except Exception:
-            self.voice = 0              # which of the VOICES the kitten uses
 
     def unlock(self):
         """Browsers only allow sound after the player has clicked or pressed a key,
@@ -222,18 +199,6 @@ class Sound:
             window.localStorage.setItem(MUTE_KEY, "1" if self.muted else "0")
         except Exception:
             pass
-
-    def next_voice(self):
-        """Switch to the next voice (wrapping around to the first) and remember it."""
-        self.voice = (self.voice + 1) % len(VOICES)     # % wraps 4 back round to 0
-        try:
-            window.localStorage.setItem(VOICE_KEY, str(self.voice))
-        except Exception:
-            pass
-
-    @property
-    def voice_name(self):
-        return VOICES[self.voice][0]
 
     @staticmethod
     def automate(param, keyframes, start, length, scale=1.0):
@@ -328,10 +293,10 @@ class Sound:
         self.jump_sound()
 
     def mew(self):          # tiny, quiet mew when you dodge something
-        self.sing(VOICES[self.voice][1], random.uniform(0.92, 1.15), 0.6)
+        self.sing(MEOW, random.uniform(0.92, 1.15), 0.6)
 
     def meow(self):         # at the start and every 100 points
-        self.sing(VOICES[self.voice][1], random.uniform(0.95, 1.1))
+        self.sing(MEOW, random.uniform(0.95, 1.1))
 
     def sad_meow(self):     # game over
         self.sing(SAD_MEW)
@@ -679,15 +644,7 @@ def game_on_mute(event):
 @when("click", "#meow-btn")
 def game_on_meow(event):
     sound.unlock()
-    sound.next_voice()                      # each press = the next voice
-    show_voice_label()
     sound.meow()
-
-
-def show_voice_label():
-    number = f"{sound.voice + 1}/{len(VOICES)}"
-    document.querySelector("#meow-btn").textContent = f"Meow! {number}"
-    document.querySelector("#voice-name").textContent = f"voice {number}: {sound.voice_name}"
 
 
 def show_sound_label():
@@ -702,5 +659,4 @@ def game_frame(timestamp):
 # The browser can't call a plain Python function directly; create_proxy wraps it.
 game_frame_proxy = create_proxy(game_frame)
 show_sound_label()
-show_voice_label()
 window.requestAnimationFrame(game_frame_proxy)

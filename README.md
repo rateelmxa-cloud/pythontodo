@@ -77,7 +77,7 @@ An endless runner at the bottom of the website, written in Python (`game.py`).
 | `Space` or `Up` (tap the top half on a phone) | jump over yarn balls and boxes |
 | `Down` (hold the bottom half on a phone) | duck under flying birds; in the air it makes you fall faster |
 | `Sound` button | mute / unmute everything |
-| `Meow!` button | play a meow, and switch to the next of 4 cute voices (your pick is saved) |
+| `Meow!` button | play a meow any time |
 
 It speeds up the longer you survive, the kitten meows every 100 points and when it
 dodges things, and your high score is saved in your browser.
